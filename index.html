@@ -1,81 +1,100 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FreeRTOS Interview Guide</title>
-<meta name="description" content="Beginner-friendly FreeRTOS interview guide with live scheduler demo, examples and Q&A.">
+<meta name="description" content="Beginner-friendly FreeRTOS interview guide with a live scheduler demo, code examples and Q&A.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
+<script>try{var t=localStorage.getItem('th');document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme:light)').matches?'light':'dark')}catch(e){}</script>
 <style>
-:root{--bg:#0d1117;--sf:#161b22;--bd:#30363d;--tx:#e6edf3;--mu:#8b949e;--ac:#2f81f7;--gr:#3fb950;--or:#d29922;--rd:#f85149;--cd:#010409}
-@media(prefers-color-scheme:light){:root{--bg:#fff;--sf:#f6f8fa;--bd:#d0d7de;--tx:#1f2328;--mu:#59636e;--ac:#0969da;--gr:#1a7f37;--or:#9a6700;--rd:#cf222e;--cd:#f0f3f6}}
-*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:64px}
-body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 -apple-system,"Segoe UI",Helvetica,Arial,sans-serif}
-a{color:var(--ac)}code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-code{background:var(--cd);padding:1px 6px;border-radius:5px;font-size:.87em}
-pre{background:var(--cd);border:1px solid var(--bd);border-radius:6px;padding:12px;overflow-x:auto;font-size:.84rem;line-height:1.5;margin:8px 0}pre code{background:none;padding:0}
-:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
-.top{position:sticky;top:0;z-index:9;background:var(--sf);border-bottom:1px solid var(--bd);padding:10px 20px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
-.top b{font-weight:600}.top .sl{color:var(--mu)}.top input{margin-left:auto;min-width:200px;padding:6px 12px;border-radius:6px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit;font-size:.9rem}
-.w{max-width:1040px;margin:0 auto;padding:0 20px}
-.hero{padding:44px 0 28px;border-bottom:1px solid var(--bd);display:grid;grid-template-columns:1.1fr .9fr;gap:30px;align-items:center}
-h1{font-size:2.3rem;line-height:1.15;margin:0 0 10px}
-.badges{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
-.bg{font-size:.78rem;border-radius:4px;overflow:hidden;display:inline-flex;border:1px solid var(--bd)}.bg i{font-style:normal;padding:2px 8px;background:var(--sf);color:var(--mu)}.bg u{text-decoration:none;padding:2px 8px;background:var(--ac);color:#fff}.bg.g u{background:var(--gr)}.bg.o u{background:var(--or)}
-.btn{display:inline-block;padding:7px 16px;border-radius:6px;background:var(--gr);color:#fff;text-decoration:none;font-weight:600;font-size:.92rem;border:0;cursor:pointer;font-family:inherit}
-.btn.s{background:var(--sf);color:var(--tx);border:1px solid var(--bd)}
-.term{background:var(--cd);border:1px solid var(--bd);border-radius:8px;padding:0 0 12px;font-size:.82rem;min-height:250px}
-.term .tb{display:flex;gap:6px;padding:9px 12px;border-bottom:1px solid var(--bd)}.term .tb s{width:11px;height:11px;border-radius:50%;background:var(--bd)}
-.term pre{border:0;background:none;margin:0;min-height:200px}
-.cur{display:inline-block;width:8px;height:1em;background:var(--ac);vertical-align:-2px;animation:bl 1s steps(2) infinite}@keyframes bl{50%{opacity:0}}
-.k{color:#ff7b72}.f{color:#d2a8ff}.n{color:#79c0ff}.c{color:var(--mu)}
-.lay{display:grid;grid-template-columns:210px minmax(0,1fr);gap:34px;padding:26px 0 60px}
-nav{position:sticky;top:76px;align-self:start;font-size:.9rem;border-left:1px solid var(--bd)}
-nav a{display:block;padding:4px 14px;color:var(--mu);text-decoration:none;margin-left:-1px;border-left:2px solid transparent}nav a:hover,nav a.on{color:var(--tx);border-color:var(--ac)}
-h2{font-size:1.5rem;margin:34px 0 10px;padding-bottom:8px;border-bottom:1px solid var(--bd)}h2:first-child{margin-top:0}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
-.card{background:var(--sf);border:1px solid var(--bd);border-radius:8px;padding:14px;transition:transform .2s,border-color .2s}.card:hover{transform:translateY(-3px);border-color:var(--ac)}.card h3{margin:0 0 4px;font-size:1rem}.card p{margin:0;color:var(--mu);font-size:.9rem}
-.demo{background:var(--sf);border:1px solid var(--bd);border-radius:8px;padding:16px}
-.row{display:flex;align-items:center;gap:10px;margin:7px 0;font-size:.82rem}.row label{width:78px;color:var(--mu);flex:none}
-.tl{display:flex;gap:2px;flex:1;overflow:hidden;justify-content:flex-end}.tl span{width:100%;max-width:14px;height:22px;border-radius:2px;background:var(--cd);flex:none;animation:pop .25s}@keyframes pop{from{transform:scaleY(.2)}}
-.H{background:var(--rd)!important}.M{background:var(--or)!important}.L{background:var(--ac)!important}
-.legend{display:flex;gap:14px;font-size:.8rem;color:var(--mu);margin-top:8px;flex-wrap:wrap}.legend b{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}
-.chips{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}.chip{padding:3px 12px;border-radius:99px;border:1px solid var(--bd);background:var(--sf);color:var(--tx);cursor:pointer;font:inherit;font-size:.85rem}.chip.on{background:var(--ac);color:#fff;border-color:var(--ac)}
-details{border:1px solid var(--bd);border-radius:6px;margin-bottom:8px;background:var(--sf)}
-summary{cursor:pointer;padding:11px 14px;font-weight:600;list-style:none;display:flex;gap:10px;align-items:center}summary::-webkit-details-marker{display:none}
-summary::before{content:"";width:7px;height:7px;border-right:2px solid var(--mu);border-bottom:2px solid var(--mu);transform:rotate(-45deg);transition:transform .2s;flex:none}details[open]>summary::before{transform:rotate(45deg)}
-.lv{margin-left:auto;font-size:.7rem;font-weight:500;border:1px solid;border-radius:99px;padding:0 8px;flex:none}.lv.b{color:var(--gr)}.lv.i{color:var(--or)}.lv.a{color:var(--rd)}
-.ans{padding:2px 16px 12px;border-top:1px solid var(--bd);animation:dn .25s}@keyframes dn{from{opacity:0;transform:translateY(-5px)}}
-.simple{background:var(--cd);border-left:3px solid var(--gr);padding:8px 12px;border-radius:0 6px 6px 0;margin:10px 0}
-.ans ul{padding-left:20px}.ans table{border-collapse:collapse;display:block;overflow-x:auto}.ans td,.ans th{border:1px solid var(--bd);padding:5px 10px;text-align:left}
-footer{border-top:1px solid var(--bd);padding:22px;text-align:center;color:var(--mu);font-size:.85rem}
-@media(max-width:800px){.hero,.lay{grid-template-columns:1fr}nav{display:none}h1{font-size:1.8rem}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+:root{--f:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--m:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+[data-theme=dark]{--bg:#0a0e1a;--sf:rgba(255,255,255,.045);--bd:rgba(255,255,255,.1);--tx:#eaeefb;--mu:#98a2c3;--ac:#7c9cff;--a2:#35e0c2;--cd:#070a14;--gl:rgba(124,156,255,.22);--b1:#3b5bff;--b2:#12b8a0}
+[data-theme=light]{--bg:#f5f7fc;--sf:#ffffff;--bd:#dde3f0;--tx:#121a2f;--mu:#566083;--ac:#3c55e6;--a2:#0a9d8a;--cd:#eef1f9;--gl:rgba(60,85,230,.14);--b1:#9db0ff;--b2:#8be8d7}
+[data-theme=neon]{--bg:#0b0615;--sf:rgba(255,255,255,.05);--bd:rgba(255,140,255,.18);--tx:#f6ecff;--mu:#b9a3d6;--ac:#c58bff;--a2:#ff6ec7;--cd:#07030f;--gl:rgba(197,139,255,.25);--b1:#8a2be2;--b2:#ff2e93}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.7 var(--f);-webkit-font-smoothing:antialiased;transition:background .3s,color .3s;overflow-x:hidden}
+a{color:var(--ac)}:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+code{font-family:var(--m);background:var(--cd);border:1px solid var(--bd);padding:1px 6px;border-radius:6px;font-size:.85em}
+pre{position:relative;background:var(--cd);border:1px solid var(--bd);border-radius:12px;padding:16px;overflow-x:auto;font:400 .85rem/1.65 var(--m);margin:12px 0}pre code{background:none;border:0;padding:0;font-size:inherit}
+.cp{position:absolute;top:8px;right:8px;font:500 .7rem var(--f);padding:3px 9px;border-radius:6px;border:1px solid var(--bd);background:var(--sf);color:var(--mu);cursor:pointer}.cp:hover{color:var(--tx)}
+#bar{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--ac),var(--a2));z-index:50}
+.top{position:sticky;top:0;z-index:40;backdrop-filter:blur(14px);background:color-mix(in srgb,var(--bg) 78%,transparent);border-bottom:1px solid var(--bd)}
+.tin{max-width:1120px;margin:0 auto;padding:10px 24px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.logo{font-weight:800;letter-spacing:-.02em;display:flex;gap:8px;align-items:center}.logo i{width:22px;height:22px;border-radius:7px;background:linear-gradient(135deg,var(--ac),var(--a2));display:inline-block}
+.top input{margin-left:auto;width:240px;max-width:100%;padding:8px 14px;border-radius:10px;border:1px solid var(--bd);background:var(--sf);color:var(--tx);font:inherit;font-size:.9rem}
+.th{display:flex;border:1px solid var(--bd);border-radius:10px;overflow:hidden;background:var(--sf)}.th button{border:0;background:none;color:var(--mu);padding:7px 11px;font:500 .8rem var(--f);cursor:pointer}.th button.on{background:var(--ac);color:#fff}
+.hero{position:relative;overflow:hidden;padding:80px 0 56px}
+.blob{position:absolute;border-radius:50%;filter:blur(90px);opacity:.45;z-index:-1;animation:fl 14s ease-in-out infinite alternate}
+.b1{width:420px;height:420px;background:var(--b1);top:-120px;left:-80px}.b2{width:380px;height:380px;background:var(--b2);right:-60px;top:40px;animation-delay:-6s}
+@keyframes fl{to{transform:translate(60px,40px) scale(1.15)}}
+.w{max-width:1120px;margin:0 auto;padding:0 24px}
+.hg{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
+.pill{display:inline-flex;gap:8px;align-items:center;padding:5px 14px;border-radius:99px;border:1px solid var(--bd);background:var(--sf);font-size:.8rem;color:var(--mu)}.pill b{width:8px;height:8px;border-radius:50%;background:var(--a2);box-shadow:0 0 0 0 var(--a2);animation:pu 2s infinite}@keyframes pu{70%{box-shadow:0 0 0 8px transparent}}
+h1{font-size:clamp(2.3rem,5.2vw,3.7rem);line-height:1.08;letter-spacing:-.035em;margin:18px 0 16px;font-weight:800}
+.gt{background:linear-gradient(100deg,var(--ac),var(--a2),var(--ac));background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sh 6s linear infinite}@keyframes sh{to{background-position:200% center}}
+.lead{color:var(--mu);font-size:1.12rem;max-width:34em;margin:0 0 26px}
+.btn{display:inline-block;padding:11px 22px;border-radius:12px;font-weight:600;text-decoration:none;font-size:.95rem;background:linear-gradient(135deg,var(--ac),var(--a2));color:#fff;box-shadow:0 8px 24px -8px var(--ac);transition:transform .2s;border:0;cursor:pointer;font-family:inherit}.btn:hover{transform:translateY(-2px)}
+.btn.s{background:var(--sf);color:var(--tx);border:1px solid var(--bd);box-shadow:none}
+.stats{display:flex;gap:34px;margin-top:34px}.stats b{display:block;font-size:1.9rem;font-weight:800;letter-spacing:-.02em}.stats span{color:var(--mu);font-size:.82rem}
+.term{background:var(--cd);border:1px solid var(--bd);border-radius:16px;box-shadow:0 30px 60px -30px var(--ac);overflow:hidden;transform:perspective(900px) rotateY(-4deg);transition:transform .4s}.term:hover{transform:none}
+.tb{display:flex;gap:7px;padding:12px 14px;border-bottom:1px solid var(--bd)}.tb s{width:11px;height:11px;border-radius:50%;background:#ff5f57}.tb s:nth-child(2){background:#febc2e}.tb s:nth-child(3){background:#28c840}
+.term pre{border:0;border-radius:0;margin:0;min-height:240px;background:none}.cur{display:inline-block;width:8px;height:1.05em;background:var(--a2);vertical-align:-3px;animation:bl 1s steps(2) infinite}@keyframes bl{50%{opacity:0}}
+.k{color:#ff7aa2}.f{color:var(--ac)}.n{color:var(--a2)}.c{color:var(--mu)}
+.lay{display:grid;grid-template-columns:190px minmax(0,1fr);gap:48px;padding:20px 0 80px}
+nav{position:sticky;top:90px;align-self:start;display:flex;flex-direction:column;gap:2px;border-left:1px solid var(--bd)}
+nav a{padding:6px 16px;color:var(--mu);text-decoration:none;font-size:.9rem;margin-left:-1px;border-left:2px solid transparent;transition:.2s}nav a:hover,nav a.on{color:var(--tx);border-color:var(--ac)}
+h2{font-size:1.75rem;letter-spacing:-.025em;margin:60px 0 8px;font-weight:700}h2:first-of-type{margin-top:0}.sub{color:var(--mu);margin:0 0 22px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.card,.demo{position:relative;background:var(--sf);border:1px solid var(--bd);border-radius:16px;padding:20px;overflow:hidden;transition:transform .25s,border-color .25s}
+.card::before{content:"";position:absolute;inset:0;background:radial-gradient(260px circle at var(--mx,50%) var(--my,0),var(--gl),transparent 70%);opacity:0;transition:.3s}.card:hover::before{opacity:1}.card:hover{transform:translateY(-4px);border-color:var(--ac)}
+.card h3{margin:0 0 6px;font-size:1.05rem;position:relative}.card p{margin:0;color:var(--mu);font-size:.92rem;position:relative}.card em{font-style:normal;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:9px;background:linear-gradient(135deg,var(--ac),var(--a2));color:#fff;font-weight:700;font-size:.85rem;margin-bottom:10px;position:relative}
+.rv{opacity:0;transform:translateY(18px);transition:opacity .6s,transform .6s}.rv.in{opacity:1;transform:none}
+.row{display:flex;align-items:center;gap:12px;margin:10px 0;font-size:.85rem}.row label{width:92px;color:var(--mu);flex:none;font-weight:500}
+.tl{display:flex;gap:3px;flex:1;overflow:hidden;justify-content:flex-end}.tl span{flex:none;width:14px;height:28px;border-radius:5px;background:var(--cd);border:1px solid var(--bd);animation:pop .3s}@keyframes pop{from{transform:scaleY(.1);opacity:0}}
+.tl .on{border-color:transparent}.tl .H{background:linear-gradient(#ff7aa2,#ff4d6d);box-shadow:0 0 12px #ff4d6d88}.tl .M{background:linear-gradient(#ffd166,#f59e0b);box-shadow:0 0 12px #f59e0b88}.tl .L{background:linear-gradient(var(--ac),var(--a2));box-shadow:0 0 12px var(--gl)}
+.dc{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px;font-size:.85rem;color:var(--mu)}.dc .btn{padding:7px 16px;font-size:.85rem}#st{margin-left:auto;font-family:var(--m)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.chip{padding:5px 14px;border-radius:99px;border:1px solid var(--bd);background:var(--sf);color:var(--mu);cursor:pointer;font:500 .82rem var(--f);transition:.2s}.chip:hover{color:var(--tx)}.chip.on{background:var(--ac);border-color:var(--ac);color:#fff}
+details{border:1px solid var(--bd);border-radius:14px;margin-bottom:10px;background:var(--sf);transition:border-color .2s}details[open]{border-color:var(--ac)}
+summary{cursor:pointer;padding:15px 18px;font-weight:600;list-style:none;display:flex;gap:12px;align-items:center}summary::-webkit-details-marker{display:none}
+summary::before{content:"";width:8px;height:8px;border-right:2px solid var(--ac);border-bottom:2px solid var(--ac);transform:rotate(-45deg);transition:transform .25s;flex:none}details[open]>summary::before{transform:rotate(45deg)}
+.lv{margin-left:auto;font-size:.7rem;font-weight:600;border-radius:99px;padding:2px 10px;flex:none}.lv.b{background:rgba(40,200,120,.16);color:#22c07a}.lv.i{background:rgba(245,158,11,.16);color:#e8960b}.lv.a{background:rgba(255,77,109,.16);color:#f2486a}
+.ans{padding:2px 20px 16px;border-top:1px solid var(--bd);animation:dn .3s}@keyframes dn{from{opacity:0;transform:translateY(-6px)}}
+.simple{background:linear-gradient(90deg,var(--gl),transparent);border-left:3px solid var(--a2);padding:10px 14px;border-radius:0 10px 10px 0;margin:14px 0}
+.ans ul{padding-left:22px}.ans table{border-collapse:collapse;display:block;overflow-x:auto;margin:10px 0}.ans td,.ans th{border:1px solid var(--bd);padding:7px 12px;text-align:left}.ans th{background:var(--cd)}
+.tp{color:var(--mu);font-size:.78rem}
+#rl{padding-left:20px}#rl li{margin:8px 0}
+#up{position:fixed;right:20px;bottom:20px;width:44px;height:44px;border-radius:50%;border:1px solid var(--bd);background:var(--sf);color:var(--tx);cursor:pointer;opacity:0;pointer-events:none;transition:.3s;backdrop-filter:blur(10px);font-size:1.1rem}#up.v{opacity:1;pointer-events:auto}
+footer{border-top:1px solid var(--bd);padding:26px;text-align:center;color:var(--mu);font-size:.85rem}
+@media(max-width:860px){.hg,.lay{grid-template-columns:1fr}nav{display:none}.term{transform:none}.top input{margin-left:0;width:100%}.stats{gap:22px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
 </style></head><body>
-<div class="top"><span>&#128193;</span><span class="sl">embedded /</span><b>freertos-interview-guide</b><input id="s" type="search" placeholder="Search e.g. mutex, PendSV, heap_4" aria-label="Search"></div>
-<div class="w">
-<header class="hero"><div>
-<h1>FreeRTOS Interview Guide</h1>
-<p style="color:var(--mu);margin:0">Learn how an RTOS thinks, step by step, then practise real interview questions. Every answer starts in plain words and ends with an example.</p>
-<div class="badges"><span class="bg"><i>RTOS</i><u>FreeRTOS V11</u></span><span class="bg g"><i>level</i><u>beginner to advanced</u></span><span class="bg o"><i>questions</i><u id="cnt">0</u></span></div>
-<a class="btn" href="#demo">Watch the scheduler</a> <a class="btn s" href="#qa">Start practising</a></div>
-<div class="term" aria-hidden="true"><div class="tb"><s></s><s></s><s></s></div><pre><code id="ty"></code><span class="cur"></span></pre></div>
-</header>
-<div class="lay"><nav id="nav"></nav><main>
-<h2 id="path">Learning path</h2>
+<div id="bar"></div>
+<div class="top"><div class="tin"><div class="logo"><i></i>RTOS Guide</div>
+<div class="th" id="th"><button data-t="auto">Auto</button><button data-t="dark">Dark</button><button data-t="light">Light</button><button data-t="neon">Neon</button></div>
+<input id="s" type="search" placeholder="Search: mutex, PendSV, heap_4..." aria-label="Search questions"></div></div>
+<header class="hero"><div class="blob b1"></div><div class="blob b2"></div><div class="w hg"><div>
+<span class="pill"><b></b>FreeRTOS V11 &middot; beginner to advanced</span>
+<h1>Crack your <span class="gt">FreeRTOS</span> interview</h1>
+<p class="lead">Learn how an RTOS thinks, watch a live scheduler, then practise real questions. Every answer starts in plain words and ends with a working example.</p>
+<a class="btn" href="#demo">Watch the scheduler</a> <a class="btn s" href="#qa">Start practising</a>
+<div class="stats"><div><b id="n1">0</b><span>Questions</span></div><div><b id="n2">0</b><span>Topics</span></div><div><b id="n3">0</b><span>Levels</span></div></div></div>
+<div class="term" aria-hidden="true"><div class="tb"><s></s><s></s><s></s></div><pre><code id="ty"></code><span class="cur"></span></pre></div></div></header>
+<div class="w"><div class="lay"><nav id="nav"></nav><main>
+<h2 id="path">Learning path</h2><p class="sub">Follow these four steps in order if you are new to RTOS.</p>
 <div class="cards">
-<div class="card"><h3>1. What is an RTOS?</h3><p>Tasks, priorities, deadlines. Why not just use a <code>while(1)</code> loop?</p></div>
-<div class="card"><h3>2. Tasks and scheduling</h3><p>Four task states and how the highest priority always wins.</p></div>
-<div class="card"><h3>3. Talking between tasks</h3><p>Queues, semaphores, mutexes, notifications.</p></div>
-<div class="card"><h3>4. Interrupts and memory</h3><p>FromISR calls, heap schemes, stack overflow.</p></div>
-</div>
+<div class="card rv"><em>1</em><h3>What is an RTOS?</h3><p>Tasks, priorities and deadlines. Why not a plain <code>while(1)</code> loop?</p></div>
+<div class="card rv"><em>2</em><h3>Tasks and scheduling</h3><p>Four task states, and how the highest priority always wins.</p></div>
+<div class="card rv"><em>3</em><h3>Task communication</h3><p>Queues, semaphores, mutexes and notifications.</p></div>
+<div class="card rv"><em>4</em><h3>Interrupts and memory</h3><p>FromISR calls, heap schemes and stack overflow.</p></div></div>
 <h2 id="demo">Live scheduler demo</h2>
-<p>Three tasks share one CPU. <b style="color:var(--rd)">High</b> runs 2 ticks every 8, <b style="color:var(--or)">Medium</b> runs 3 ticks every 6, <b style="color:var(--ac)">Low</b> always wants to run. Watch the higher priority task interrupt (preempt) the lower ones, and Low only runs in the gaps.</p>
-<div class="demo"><div class="row"><label>High (p3)</label><div class="tl" id="tH"></div></div><div class="row"><label>Medium (p2)</label><div class="tl" id="tM"></div></div><div class="row"><label>Low (p1)</label><div class="tl" id="tL"></div></div>
-<div class="legend"><span><b class="H"></b>running</span><span id="st">tick 0</span></div>
-<p style="margin:12px 0 0"><button class="btn s" id="pp">Pause</button> <button class="btn s" id="rs">Reset</button> <button class="btn s" id="sp">Speed: normal</button></p></div>
-<h2 id="qa">Questions and answers</h2>
-<div class="chips" id="chips"></div><div id="list"></div><p id="none" style="display:none;color:var(--mu)">No match. Try a shorter word.</p>
-<h2 id="res">Resources</h2>
-<ul id="rl"></ul>
+<p class="sub"><b style="color:#ff6b8b">High</b> runs 2 ticks every 8. <b style="color:#f2a20c">Medium</b> runs 3 ticks every 6. <b style="color:var(--ac)">Low</b> always wants to run, so it only gets the gaps. Watch High interrupt (preempt) the others.</p>
+<div class="demo rv"><div class="row"><label>High &middot; p3</label><div class="tl" id="tH"></div></div><div class="row"><label>Medium &middot; p2</label><div class="tl" id="tM"></div></div><div class="row"><label>Low &middot; p1</label><div class="tl" id="tL"></div></div>
+<div class="dc"><button class="btn s" id="pp">Pause</button><button class="btn s" id="rs">Reset</button><button class="btn s" id="sp">Speed: normal</button><span id="st">tick 0</span></div></div>
+<h2 id="qa">Questions and answers</h2><p class="sub">Filter by level or topic, or use the search box at the top.</p>
+<div class="chips" id="lc"></div><div class="chips" id="tc"></div><div id="list"></div><p id="none" style="display:none;color:var(--mu)">No match. Try a shorter word.</p>
+<h2 id="res">Resources</h2><ul id="rl"></ul>
 </main></div></div>
-<footer>Check details against your port and FreeRTOSConfig.h. Add questions in the <code>Q</code> array of index.html.</footer>
+<footer>Check details against your port and FreeRTOSConfig.h. Add questions in the Q array of index.html.</footer>
+<button id="up" aria-label="Back to top">&uarr;</button>
 <script>
 const Q=[
 ["b","Basics","What is an RTOS and why use one?","An RTOS runs several jobs 'at once' and promises the urgent job runs on time.","<p>A bare-metal <code>while(1)</code> loop does one thing after another, so a slow job delays an urgent one. An RTOS splits work into <b>tasks</b> with <b>priorities</b>; the kernel always runs the most urgent ready task.</p><ul><li><b>Hard real time:</b> a missed deadline is a failure (airbag).</li><li><b>Soft real time:</b> a miss only lowers quality (audio glitch).</li></ul><p><b>Example:</b> a motor-control task (high priority) is never delayed by a logging task (low priority).</p>"],
@@ -105,35 +124,46 @@ const Q=[
 ["b","Design","FreeRTOS vs Zephyr vs Linux?","FreeRTOS is a small kernel; the others are bigger platforms.","<p>FreeRTOS: tiny, huge port list, bring your own drivers and stacks. Zephyr: full RTOS with drivers, devicetree and networking. Linux: MMU, processes, rich drivers, but larger and weaker hard real time. Choose by memory, certification and ecosystem.</p>"]
 ];
 const R=[["Official FreeRTOS site and API reference","https://www.freertos.org/"],["FreeRTOS kernel source","https://github.com/FreeRTOS/FreeRTOS-Kernel"],["Percepio Tracealyzer","https://percepio.com/tracealyzer/"],["SEGGER SystemView","https://www.segger.com/products/development-tools/systemview/"]];
-const $=id=>document.getElementById(id),L={b:"Beginner",i:"Intermediate",a:"Advanced"};
-$('cnt').textContent=Q.length;
-let lvl="all",term="";
+
+const $=id=>document.getElementById(id),LV={b:"Beginner",i:"Intermediate",a:"Advanced"};
+let lvl="all",tp="all",term="";
+const topics=[...new Set(Q.map(x=>x[1]))];
 function draw(){let n=0;$('list').innerHTML=Q.map(([l,t,q,s,a])=>{
- const hit=(lvl=="all"||lvl==l)&&(!term||(q+s+a+t).toLowerCase().includes(term));if(!hit)return"";n++;
- return`<details${term?" open":""}><summary>${q}<span class="lv ${l}">${L[l]}</span></summary><div class="ans"><div class="simple"><b>In plain words:</b> ${s}</div>${a}<small style="color:var(--mu)">Topic: ${t}</small></div></details>`}).join("");$('none').style.display=n?"none":"block"}
-$('chips').innerHTML=[["all","All"],["b","Beginner"],["i","Intermediate"],["a","Advanced"]].map(([k,v])=>`<button class="chip${k=="all"?" on":""}" data-k="${k}">${v}</button>`).join("");
-$('chips').onclick=e=>{const k=e.target.dataset.k;if(!k)return;lvl=k;[...$('chips').children].forEach(c=>c.classList.toggle('on',c.dataset.k==k));draw()};
+ if(!((lvl=="all"||lvl==l)&&(tp=="all"||tp==t)&&(!term||(q+s+a+t).toLowerCase().includes(term))))return"";n++;
+ return`<details${term?" open":""}><summary>${q}<span class="lv ${l}">${LV[l]}</span></summary><div class="ans"><div class="simple"><b>In plain words:</b> ${s}</div>${a}<span class="tp">Topic: ${t}</span></div></details>`}).join("");
+ $('none').style.display=n?"none":"block";
+ document.querySelectorAll('#list pre').forEach(p=>{const b=document.createElement('button');b.className='cp';b.textContent='Copy';b.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(p.innerText.replace(/Copy$/,'').trim());b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1200)};p.appendChild(b)})}
+function chips(el,items,get,set){el.innerHTML=items.map(([k,v])=>`<button class="chip${get()==k?" on":""}" data-k="${k}">${v}</button>`).join("");el.onclick=e=>{const k=e.target.dataset.k;if(!k)return;set(k);[...el.children].forEach(c=>c.classList.toggle('on',c.dataset.k==k));draw()}}
+chips($('lc'),[["all","All levels"],["b","Beginner"],["i","Intermediate"],["a","Advanced"]],()=>lvl,k=>lvl=k);
+chips($('tc'),[["all","All topics"],...topics.map(t=>[t,t])],()=>tp,k=>tp=k);
 $('s').oninput=e=>{term=e.target.value.trim().toLowerCase();draw()};
 $('rl').innerHTML=R.map(([t,u])=>`<li><a href="${u}" target="_blank" rel="noopener">${t}</a></li>`).join("");
 draw();
+// theme
+const th=$('th');function mark(){const s=localStorage.getItem('th')||'auto';[...th.children].forEach(b=>b.classList.toggle('on',b.dataset.t==s))}
+th.onclick=e=>{const t=e.target.dataset.t;if(!t)return;try{if(t=='auto'){localStorage.removeItem('th');document.documentElement.dataset.theme=matchMedia('(prefers-color-scheme:light)').matches?'light':'dark'}else{localStorage.setItem('th',t);document.documentElement.dataset.theme=t}}catch(x){document.documentElement.dataset.theme=t=='auto'?'dark':t}mark()};
+try{mark()}catch(e){}
+// nav, progress, reveal
 const secs=[["path","Learning path"],["demo","Scheduler demo"],["qa","Q&A"],["res","Resources"]];
 $('nav').innerHTML=secs.map(([i,t])=>`<a href="#${i}">${t}</a>`).join("");
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')=='#'+e.target.id))}),{rootMargin:"-30% 0px -60% 0px"});secs.forEach(([i])=>io.observe($(i)));
-// typing hero
-const code=`<span class="c">// two tasks, one CPU</span>\n<span class="k">void</span> <span class="f">sensor</span>(<span class="k">void</span> *p){\n  <span class="k">for</span>(;;){ <span class="f">read</span>(); <span class="f">vTaskDelay</span>(<span class="n">10</span>); }\n}\n<span class="k">int</span> <span class="f">main</span>(<span class="k">void</span>){\n  <span class="f">xTaskCreate</span>(sensor,<span class="n">"s"</span>,<span class="n">128</span>,<span class="k">NULL</span>,<span class="n">3</span>,<span class="k">NULL</span>);\n  <span class="f">vTaskStartScheduler</span>();\n}`;
-const ty=$('ty');
-if(matchMedia('(prefers-reduced-motion:reduce)').matches)ty.innerHTML=code;else{let i=0;(function step(){const c=code[i];if(c=="<"){i=code.indexOf(">",i)+1}else i++;ty.innerHTML=code.slice(0,i);if(i<code.length)setTimeout(step,28)})()}
-// scheduler sim
-let tick=0,run=true,fast=false,rem={H:0,M:0};const dur={H:2,M:3},per={H:8,M:6};
-function cell(id,on,c){const s=document.createElement('span');if(on)s.className=c;$(id).appendChild(s);if($(id).children.length>60)$(id).firstChild.remove()}
-function step(){if(!run)return;
- for(const k of["H","M"])if(tick%per[k]==0)rem[k]+=dur[k];
- const w=rem.H?"H":rem.M?"M":"L";if(w!="L")rem[w]--;
- cell("tH",w=="H","H");cell("tM",w=="M","M");cell("tL",w=="L","L");
- $('st').textContent="tick "+tick+" running: "+({H:"High",M:"Medium",L:"Low"})[w];tick++}
+const rv=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.style.transitionDelay=([...e.target.parentNode.children].indexOf(e.target)*90)+'ms';e.target.classList.add('in');rv.unobserve(e.target)}}),{threshold:.15});document.querySelectorAll('.rv').forEach(x=>rv.observe(x));
+addEventListener('scroll',()=>{const h=document.documentElement;$('bar').style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';$('up').classList.toggle('v',h.scrollTop>600)},{passive:true});
+$('up').onclick=()=>scrollTo({top:0});
+document.querySelectorAll('.card').forEach(c=>c.onmousemove=e=>{const r=c.getBoundingClientRect();c.style.setProperty('--mx',e.clientX-r.left+'px');c.style.setProperty('--my',e.clientY-r.top+'px')});
+// count up
+function cu(id,v){const el=$(id);let i=0;const t=setInterval(()=>{el.textContent=++i;if(i>=v)clearInterval(t)},40)}cu('n1',Q.length);cu('n2',topics.length);cu('n3',3);
+// typing
+const src=`// two tasks, one CPU\nvoid sensor(void *p){\n  for(;;){\n    read_sensor();\n    vTaskDelay(10);\n  }\n}\nint main(void){\n  xTaskCreate(sensor,"s",128,NULL,3,NULL);\n  vTaskStartScheduler();\n}`;
+function hl(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/(\/\/.*)|\b(void|for|int|NULL|return)\b|\b(\w+)(?=\()|(\b\d+\b|"[^"]*")/g,(m,c,k,f,n)=>c?`<span class="c">${c}</span>`:k?`<span class="k">${k}</span>`:f?`<span class="f">${f}</span>`:`<span class="n">${n}</span>`)}
+const ty=$('ty');if(matchMedia('(prefers-reduced-motion:reduce)').matches)ty.innerHTML=hl(src);else{let i=0;(function s(){ty.innerHTML=hl(src.slice(0,++i));if(i<src.length)setTimeout(s,32)})()}
+// scheduler
+let tick=0,run=true,fast=false,rem={H:0,M:0};const dur={H:2,M:3},per={H:8,M:6},nm={H:"High",M:"Medium",L:"Low"};
+function cell(id,on,c){const s=document.createElement('span');if(on)s.className='on '+c;$(id).appendChild(s);if($(id).children.length>70)$(id).firstChild.remove()}
+function step(){if(!run)return;for(const k of["H","M"])if(tick%per[k]==0)rem[k]+=dur[k];
+ const w=rem.H?"H":rem.M?"M":"L";if(w!="L")rem[w]--;cell("tH",w=="H","H");cell("tM",w=="M","M");cell("tL",w=="L","L");$('st').textContent="tick "+tick+" · "+nm[w]+" running";tick++}
 let iv=setInterval(step,300);
-function rate(){clearInterval(iv);iv=setInterval(step,fast?110:300)}
 $('pp').onclick=e=>{run=!run;e.target.textContent=run?"Pause":"Resume"};
-$('sp').onclick=e=>{fast=!fast;e.target.textContent="Speed: "+(fast?"fast":"normal");rate()};
+$('sp').onclick=e=>{fast=!fast;e.target.textContent="Speed: "+(fast?"fast":"normal");clearInterval(iv);iv=setInterval(step,fast?110:300)};
 $('rs').onclick=()=>{tick=0;rem={H:0,M:0};["tH","tM","tL"].forEach(i=>$(i).innerHTML="")};
 </script></body></html>
