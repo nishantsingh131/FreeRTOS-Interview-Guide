@@ -22,6 +22,9 @@ pre{position:relative;background:var(--cd);border:1px solid var(--bd);border-rad
 .logo{font-weight:800;letter-spacing:-.02em;display:flex;gap:8px;align-items:center}.logo i{width:22px;height:22px;border-radius:7px;background:linear-gradient(135deg,var(--ac),var(--a2));display:inline-block}
 .top input{margin-left:auto;width:240px;max-width:100%;padding:8px 14px;border-radius:10px;border:1px solid var(--bd);background:var(--sf);color:var(--tx);font:inherit;font-size:.9rem}
 .th{display:flex;border:1px solid var(--bd);border-radius:10px;overflow:hidden;background:var(--sf)}.th button{border:0;background:none;color:var(--mu);padding:7px 11px;font:500 .8rem var(--f);cursor:pointer}.th button.on{background:var(--ac);color:#fff}
+.live{display:inline-flex;gap:8px;align-items:center;padding:6px 14px;border-radius:99px;border:1px solid var(--bd);background:var(--sf);font-size:.82rem;font-weight:600;white-space:nowrap}.live[hidden]{display:none}
+.live b{width:9px;height:9px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 0 #22c55e;animation:lp 2s infinite}@keyframes lp{70%{box-shadow:0 0 0 8px transparent}}
+.live span{display:inline-block;min-width:1ch;font-variant-numeric:tabular-nums}.live span.bump{animation:bp .5s}@keyframes bp{40%{transform:translateY(-4px) scale(1.25);color:var(--a2)}}
 .hero{position:relative;overflow:hidden;padding:80px 0 56px}
 .blob{position:absolute;border-radius:50%;filter:blur(90px);opacity:.45;z-index:-1;animation:fl 14s ease-in-out infinite alternate}
 .b1{width:420px;height:420px;background:var(--b1);top:-120px;left:-80px}.b2{width:380px;height:380px;background:var(--b2);right:-60px;top:40px;animation-delay:-6s}
@@ -73,6 +76,7 @@ nav a{white-space:nowrap;border-left:0;border-bottom:2px solid transparent;paddi
 </style></head><body>
 <div id="bar"></div>
 <div class="top"><div class="tin"><div class="logo"><i></i>RTOS Guide</div>
+<div class="live" id="live" hidden title="People on this page right now"><b></b><span id="ln">1</span><em style="font-style:normal;font-weight:500;color:var(--mu)" id="lt">reading now</em></div>
 <div class="th" id="th"><button data-t="auto">Auto</button><button data-t="dark">Dark</button><button data-t="light">Light</button><button data-t="neon">Neon</button></div>
 <input id="s" type="search" placeholder="Search: mutex, PendSV, heap_4..." aria-label="Search questions"></div></div>
 <header class="hero"><div class="blob b1"></div><div class="blob b2"></div><div class="w hg"><div>
@@ -97,7 +101,7 @@ nav a{white-space:nowrap;border-left:0;border-bottom:2px solid transparent;paddi
 <div class="chips" id="lc"></div><div class="chips" id="tc"></div><div id="list"></div><p id="none" style="display:none;color:var(--mu)">No match. Try a shorter word.</p>
 <h2 id="res">Resources</h2><ul id="rl"></ul>
 </main></div></div>
-<footer>Check details against your port and FreeRTOSConfig.h</footer>
+<footer>Check details against your port and FreeRTOSConfig.h. Add questions in the Q array of index.html.</footer>
 <button id="up" aria-label="Back to top">&uarr;</button>
 <script>
 const Q=[
@@ -170,4 +174,15 @@ let iv=setInterval(step,300);
 $('pp').onclick=e=>{run=!run;e.target.textContent=run?"Pause":"Resume"};
 $('sp').onclick=e=>{fast=!fast;e.target.textContent="Speed: "+(fast?"fast":"normal");clearInterval(iv);iv=setInterval(step,fast?110:300)};
 $('rs').onclick=()=>{tick=0;rem={H:0,M:0};["tH","tM","tL"].forEach(i=>$(i).innerHTML="")};
+
+// ---- Live visitors (needs a free Firebase Realtime Database, see README) ----
+const LIVE_URL="";   // paste your database URL here, e.g. https://my-project-default-rtdb.firebaseio.com
+(function(){if(!LIVE_URL)return;
+const el=$('live'),num=$('ln'),lt=$('lt'),id=Math.random().toString(36).slice(2,10),base=LIVE_URL.replace(/\/$/,'')+'/presence';let cur=0;
+function show(n){el.hidden=false;const from=cur||1;if(n==cur)return;cur=n;if(n==from){num.textContent=n;return}let v=from;const s=n>from?1:-1;clearInterval(show.t);show.t=setInterval(()=>{v+=s;num.textContent=v;if(v==n)clearInterval(show.t)},70);num.classList.remove('bump');void num.offsetWidth;num.classList.add('bump')}
+async function beat(){if(document.hidden)return;try{await fetch(base+'/'+id+'.json',{method:'PUT',body:JSON.stringify({t:Date.now()})});
+const r=await fetch(base+'.json?orderBy='+encodeURIComponent('"t"')+'&startAt='+(Date.now()-45000));if(!r.ok)throw 0;const d=await r.json();show(Math.max(1,d?Object.keys(d).length:1))}catch(e){el.hidden=true}}
+beat();setInterval(beat,20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)beat()});
+addEventListener('pagehide',()=>{try{fetch(base+'/'+id+'.json',{method:'DELETE',keepalive:true})}catch(e){}});
+})();
 </script></body></html>
